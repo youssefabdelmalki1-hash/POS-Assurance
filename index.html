@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POS Assurance</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --border: #d0d4dc;
+    --border-light: #e4e7ed;
+    --text-primary: #1a1d23;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+
+    --pilotage: #1e3a5f;
+    --pilotage-light: #e8eef6;
+    --pilotage-accent: #3b6fa0;
+
+    --production: #1a4731;
+    --production-light: #e8f2ed;
+    --production-accent: #3a7d5a;
+
+    --referentiels: #5a2d82;
+    --referentiels-light: #f0e8f8;
+    --referentiels-accent: #8b5cb5;
+
+    --distribution: #7a3520;
+    --distribution-light: #f8ede8;
+    --distribution-accent: #c05a35;
+
+    --echanges: #1a4a5a;
+    --echanges-light: #e8f2f6;
+    --echanges-accent: #3a8aaa;
+
+    --mediation: #5a4a1a;
+    --mediation-light: #f8f2e0;
+    --mediation-accent: #c0a035;
+
+    --support: #3a1a5a;
+    --support-light: #f0e8f8;
+    --support-accent: #7a45aa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  /* MAIN GRID — mirrors the template layout */
+  .pos-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  /* ROW 1: Pilotage (full width) */
+  /* ROW 2: Production | Référentiels | Distribution */
+  /* ROW 3: Échanges | Médiation */
+  /* ROW 4: Support */
+
+  /* ── ZONE ── */
+  .zone {
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    padding: 10px 12px 12px;
+    position: relative;
+  }
+
+  .zone-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .zone-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Zone colors */
+  .zone--pilotage     { border-color: var(--pilotage);     background: var(--pilotage-light); }
+  .zone--pilotage     .zone-label { color: var(--pilotage); }
+  .zone--pilotage     .zone-label::before { background: var(--pilotage); }
+
+  .zone--production   { border-color: var(--production);   background: var(--production-light); }
+  .zone--production   .zone-label { color: var(--production); }
+  .zone--production   .zone-label::before { background: var(--production); }
+
+  .zone--referentiels { border-color: var(--referentiels); background: var(--referentiels-light); }
+  .zone--referentiels .zone-label { color: var(--referentiels); }
+  .zone--referentiels .zone-label::before { background: var(--referentiels); }
+
+  .zone--distribution { border-color: var(--distribution); background: var(--distribution-light); }
+  .zone--distribution .zone-label { color: var(--distribution); }
+  .zone--distribution .zone-label::before { background: var(--distribution); }
+
+  .zone--echanges     { border-color: var(--echanges);     background: var(--echanges-light); }
+  .zone--echanges     .zone-label { color: var(--echanges); }
+  .zone--echanges     .zone-label::before { background: var(--echanges); }
+
+  .zone--mediation    { border-color: var(--mediation);    background: var(--mediation-light); }
+  .zone--mediation    .zone-label { color: var(--mediation); }
+  .zone--mediation    .zone-label::before { background: var(--mediation); }
+
+  .zone--support      { border-color: var(--support);      background: var(--support-light); }
+  .zone--support      .zone-label { color: var(--support); }
+  .zone--support      .zone-label::before { background: var(--support); }
+
+  /* ── QUARTIERS ROW inside a zone ── */
+  .quartiers-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── QUARTIER ── */
+  .quartier {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 7px 8px 8px;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .quartier-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── ÎLOTS ROW ── */
+  .ilots-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .ilots-row + .ilots-row {
+    margin-top: 5px;
+  }
+
+  /* ── ÎLOT ── */
+  .ilot {
+    border: 1px solid var(--border-light);
+    border-radius: 3px;
+    background: #fafbfc;
+    padding: 4px 7px;
+    font-size: 9.5px;
+    font-weight: 400;
+    color: var(--text-primary);
+    white-space: nowrap;
+    cursor: default;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    line-height: 1.35;
+  }
+
+  .ilot:hover {
+    background: var(--surface);
+    border-color: var(--border);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    z-index: 1;
+    position: relative;
+  }
+
+  /* ── LAYOUT ROWS ── */
+  .row-1 { display: grid; grid-template-columns: 1fr; }
+  .row-2 { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr; gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-4 { display: grid; grid-template-columns: 1fr; }
+
+  .rows-gap { display: flex; flex-direction: column; gap: 8px; }
+
+  /* Pilotage: 3 quartiers inline */
+  .zone--pilotage .quartiers-row { flex-direction: row; align-items: flex-start; }
+
+  /* Production: quartiers stacked in 2 cols */
+  .zone--production .quartiers-row { display: grid; grid-template-columns: 1fr 1fr; }
+
+  /* Échanges & Médiation share row-3 */
+  .row-echanges-mediation {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Tooltip */
+  .ilot[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1d23;
+    color: #fff;
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  @media print {
+    body { padding: 12px; }
+    .ilot:hover { transform: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="page-title">POS Assurance</span>
+  <span class="page-subtitle">Plan d'Occupation des Sols — Zones · Quartiers · Îlots</span>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--pilotage)"></div> Pilotage</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--production)"></div> Production</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--referentiels)"></div> Référentiels</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--distribution)"></div> Distribution</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--echanges)"></div> Échanges</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--mediation)"></div> Médiation</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--support)"></div> Support</div>
+</div>
+
+<div class="rows-gap">
+
+  <!-- ROW 1 : PILOTAGE -->
+  <div class="row-1">
+    <div class="zone zone--pilotage">
+      <div class="zone-label">Pilotage</div>
+      <div class="quartiers-row">
+
+        <!-- Quartier Stratégie Assurance — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Stratégie Assurance</div>
+          <div class="ilots-row">
+            <div class="ilot">Définition des offres</div>
+            <div class="ilot">Stratégie produits &amp; marché</div>
+          </div>
+        </div>
+
+        <!-- Quartier Pilotage de la performance — 4 îlots (2+2) -->
+        <div class="quartier">
+          <div class="quartier-label">Pilotage de la performance</div>
+          <div class="ilots-row">
+            <div class="ilot">KPI commerciaux</div>
+            <div class="ilot">Reporting assurance</div>
+          </div>
+          <div class="ilots-row">
+            <div class="ilot">Analyse rentabilité</div>
+            <div class="ilot">Suivi portefeuille</div>
+          </div>
+        </div>
+
+        <!-- Quartier Gouvernance & conformité — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Gouvernance &amp; conformité</div>
+          <div class="ilots-row">
+            <div class="ilot">Conformité réglementaire</div>
+            <div class="ilot">Gestion des risques</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2 : PRODUCTION | RÉFÉRENTIELS | DISTRIBUTION -->
+  <div class="row-2">
+
+    <!-- PRODUCTION -->
+    <div class="zone zone--production">
+      <div class="zone-label">Production</div>
+      <div class="quartiers-row">
+
+        <!-- Souscription — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Souscription</div>
+          <div class="ilots-row">
+            <div class="ilot">Simulation / devis</div>
+            <div class="ilot">Tarification</div>
+          </div>
+          <div class="ilots-row">
+            <div class="ilot">Validation souscription</div>
+          </div>
+        </div>
+
+        <!-- Gestion du contrat — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Gestion du contrat</div>
+          <div class="ilots-row">
+            <div class="ilot">Création contrat</div>
+            <div class="ilot">Modification / renouvellement</div>
+          </div>
+        </div>
+
+        <!-- Gestion administrative — 3 îlots -->
+        <div class="quartier" style="grid-column: 1 / -1;">
+          <div class="quartier-label">Gestion administrative</div>
+          <div class="ilots-row">
+            <div class="ilot">Résiliation contrat</div>
+            <div class="ilot">Gestion des avenants</div>
+            <div class="ilot">Archivage contrat</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RÉFÉRENTIELS -->
+    <div class="zone zone--referentiels">
+      <div class="zone-label">Référentiels</div>
+      <div class="quartiers-row" style="flex-direction: column; gap: 8px;">
+
+        <!-- Référentiel produits — 1 îlot -->
+        <div class="quartier">
+          <div class="quartier-label">Référentiel produits</div>
+          <div class="ilots-row">
+            <div class="ilot">Catalogue produits assurance</div>
+          </div>
+        </div>
+
+        <!-- Référentiel clients — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Référentiel clients</div>
+          <div class="ilots-row">
+            <div class="ilot">Clients particuliers</div>
+            <div class="ilot">Clients entreprises</div>
+          </div>
+        </div>
+
+        <!-- Référentiel partenaires — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Référentiel partenaires</div>
+          <div class="ilots-row">
+            <div class="ilot">Assureurs</div>
+            <div class="ilot">Courtiers</div>
+            <div class="ilot">Agents / distributeurs</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DISTRIBUTION -->
+    <div class="zone zone--distribution">
+      <div class="zone-label">Distribution</div>
+      <div class="quartiers-row" style="flex-direction: column; gap: 8px;">
+
+        <!-- Vente — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Vente</div>
+          <div class="ilots-row">
+            <div class="ilot">Vente en agence</div>
+            <div class="ilot">Vente digitale</div>
+          </div>
+        </div>
+
+        <!-- Animation commerciale — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Animation commerciale</div>
+          <div class="ilots-row">
+            <div class="ilot">Campagnes marketing</div>
+            <div class="ilot">Cross-selling / up-selling</div>
+          </div>
+          <div class="ilots-row">
+            <div class="ilot">Fidélisation clients</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end row-2 -->
+
+  <!-- ROW 3 : ÉCHANGES | MÉDIATION -->
+  <div class="row-echanges-mediation">
+
+    <!-- ÉCHANGES -->
+    <div class="zone zone--echanges">
+      <div class="zone-label">Échanges (avec l'extérieur)</div>
+      <div class="quartiers-row">
+
+        <!-- Échanges assureurs — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Échanges assureurs</div>
+          <div class="ilots-row">
+            <div class="ilot">Transmission contrats</div>
+            <div class="ilot">Transmission sinistres</div>
+            <div class="ilot">Échanges financiers</div>
+          </div>
+        </div>
+
+        <!-- Échanges partenaires — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Échanges partenaires</div>
+          <div class="ilots-row">
+            <div class="ilot">Courtiers</div>
+            <div class="ilot">Réseaux partenaires</div>
+            <div class="ilot">Plateformes externes</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MÉDIATION -->
+    <div class="zone zone--mediation">
+      <div class="zone-label">Médiation</div>
+      <div class="quartiers-row">
+
+        <!-- Gestion des sinistres — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Gestion des sinistres</div>
+          <div class="ilots-row">
+            <div class="ilot">Déclaration sinistre</div>
+            <div class="ilot">Instruction dossier</div>
+            <div class="ilot">Indemnisation</div>
+          </div>
+        </div>
+
+        <!-- Réclamations clients — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Réclamations clients</div>
+          <div class="ilots-row">
+            <div class="ilot">Réception réclamation</div>
+            <div class="ilot">Analyse litige</div>
+            <div class="ilot">Résolution</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end row-3 -->
+
+  <!-- ROW 4 : SUPPORT -->
+  <div class="row-4">
+    <div class="zone zone--support">
+      <div class="zone-label">Support</div>
+      <div class="quartiers-row">
+
+        <!-- Support client — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Support client</div>
+          <div class="ilots-row">
+            <div class="ilot">Service client</div>
+            <div class="ilot">Assistance</div>
+          </div>
+        </div>
+
+        <!-- Support opérationnel — 3 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Support opérationnel</div>
+          <div class="ilots-row">
+            <div class="ilot">Gestion documentaire</div>
+            <div class="ilot">Gestion habilitations</div>
+            <div class="ilot">Archivage</div>
+          </div>
+        </div>
+
+        <!-- Support SI — 2 îlots -->
+        <div class="quartier">
+          <div class="quartier-label">Support SI</div>
+          <div class="ilots-row">
+            <div class="ilot">Maintenance applicative</div>
+            <div class="ilot">Supervision SI</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- end rows-gap -->
+
+</body>
+</html>
